@@ -1,6 +1,62 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Update Tiers: Auto updates merge on green checks, Review updates wait for the owner",
   "extends": [
-    "config:recommended"
+    "config:recommended",
+    ":semanticCommits",
+    ":disableRateLimiting"
+  ],
+  "platformAutomerge": false,
+  "automergeStrategy": "rebase",
+  "assignees": [
+    "andreypuhovsky"
+  ],
+  "packageRules": [
+    {
+      "description": "Auto: one PR per repository that merges on green checks",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
+      "groupName": "safe dependencies",
+      "groupSlug": "auto",
+      "automerge": true
+    },
+    {
+      "description": "Auto: let fresh releases age, a hijacked version is usually pulled within days",
+      "matchDatasources": [
+        "npm",
+        "pypi",
+        "go"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Review: a 0.x minor can break like a major",
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "matchCurrentVersion": "/^v?0\\./",
+      "groupName": null,
+      "automerge": false,
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Review: one PR for the majors of GitHub Actions",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "groupName": "github actions"
+    }
   ]
 }
